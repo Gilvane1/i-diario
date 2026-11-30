@@ -9,6 +9,20 @@ Rails.application.routes.draw do
 
   devise_for :users, only: :omniauth_callbacks, controllers: { omniauth_callbacks: 'users/omniauth_callbacks' }
 
+  # Educora — "Minha grade de hoje"
+  scope 'educora', module: 'educora', as: 'educora' do
+    get 'minha-grade', to: 'my_schedules#show', as: :my_schedule
+    patch 'minha-grade', to: 'my_schedules#update'
+    get 'grade-do-dia', to: 'daily_schedules#index', as: :daily_schedules
+    post 'grade-do-dia/horarios', to: 'daily_schedules#save_times', as: :daily_schedule_times
+    post 'grade-do-dia/salas', to: 'daily_schedules#save_rooms', as: :daily_schedule_rooms
+    post 'grade-do-dia/substituicoes', to: 'daily_schedules#create_substitution', as: :daily_schedule_substitutions
+    delete 'grade-do-dia/substituicoes/:id', to: 'daily_schedules#destroy_substitution', as: :daily_schedule_substitution
+    post 'grade-do-dia/dias-extras', to: 'daily_schedules#save_extra_day', as: :daily_schedule_extra_days
+    delete 'grade-do-dia/dias-extras/:id', to: 'daily_schedules#destroy_extra_day', as: :daily_schedule_extra_day
+    post 'grade-do-dia/envios/:id/reenviar', to: 'daily_schedules#requeue', as: :daily_schedule_requeue
+  end
+
   localized do
     devise_for :users, skip: :omniauth_callbacks, controllers: {
       sessions: 'users/sessions',

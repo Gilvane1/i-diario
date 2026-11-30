@@ -18,7 +18,12 @@
             <th scope="col"><%= f.input :by_classroom, as: :select2, elements: @classrooms_options, label: false,
                                         placeholder: t('.by_classroom'), input_html: { value: @filtering_params[:by_classroom] } %></th>
             <th scope="col"></th>
-            <th scope="col"><%= link_to t('.new_html'), new_lessons_board_path, class: "btn btn-primary pull-right" %></th>
+            <th scope="col">
+              <%= link_to t('.new_html'), new_lessons_board_path, class: "btn btn-primary pull-right" %>
+              <%= link_to educora_daily_schedules_path, class: "btn btn-default pull-right", style: "margin-right:6px" do %>
+                <i class="fa fa-whatsapp" aria-hidden="true"></i> Grade do dia
+              <% end %>
+            </th>
           </tr>
           <tr>
             <th scope="col" style="width: 110px"><%= t('.year') %></th>

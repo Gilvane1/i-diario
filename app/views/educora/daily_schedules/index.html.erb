@@ -1,0 +1,216 @@
+<% weekday_options = Workdays.list.map { |w| [Educora::DailySchedule::Formatter::WEEKDAY_NAMES[w], w] } %>
+<% fmt = Educora::DailySchedule::Formatter %>
+<div class="widget-body educora-grade">
+  <h3 style="margin-top:0">Grade do dia — prévia e envios pelo WhatsApp</h3>
+
+  <%= form_tag educora_daily_schedules_path, method: :get, class: 'form-inline', style: 'margin-bottom:12px' do %>
+    <label for="educora-escola">Escola</label>
+    <select id="educora-escola" name="unity_id" class="form-control">
+      <% @unities.each do |u| %>
+        <option value="<%= u.id %>" <%= 'selected' if @unity && u.id == @unity.id %>><%= u.name %></option>
+      <% end %>
+    </select>
+    <label for="educora-data" style="margin-left:10px">Data</label>
+    <input type="date" id="educora-data" name="data" value="<%= @date.iso8601 %>" class="form-control">
+    <button type="submit" class="btn btn-primary">Ver</button>
+  <% end %>
+
+  <div class="alert <%= @mode == 'production' ? 'alert-success' : 'alert-info' %>">
+    Modo de envio: <strong><%= Educora::WhatsappDelivery::MODES[@mode] %></strong>.
+    <% if @mode == 'simulation' %>Nenhuma mensagem sai: os envios ficam registrados apenas como prévia.<% end %>
+    <% if @mode == 'test' %>Todas as mensagens vão somente para o número de teste configurado.<% end %>
+    Envio diário às <%= Educora::Config.daily_schedule_time.sub(':', 'h') %>
+    (<%= Educora::Config.time_zone.tzinfo.name %>).
+  </div>
+
+  <% if @unity.nil? %>
+    <div class="alert alert-warning">Nenhuma escola disponível para o seu perfil.</div>
+  <% else %>
+
+  <ul class="nav nav-tabs" role="tablist" style="margin-bottom:12px">
+    <li class="active"><a href="#educora-previa" data-toggle="tab" role="tab">Prévia do dia</a></li>
+    <li><a href="#educora-envios" data-toggle="tab" role="tab">Envios e pendências (<%= @deliveries.count { |d| %w[failed uncertain pending processing].include?(d.status) } %>)</a></li>
+    <li><a href="#educora-horarios" data-toggle="tab" role="tab">Horário das aulas</a></li>
+    <li><a href="#educora-salas" data-toggle="tab" role="tab">Salas</a></li>
+    <li><a href="#educora-substituicoes" data-toggle="tab" role="tab">Substituições</a></li>
+    <li><a href="#educora-extras" data-toggle="tab" role="tab">Dias letivos extras</a></li>
+  </ul>
+
+  <div class="tab-content">
+    <%# ---------------- PRÉVIA ---------------- %>
+    <div class="tab-pane active" id="educora-previa">
+      <p>Grade de <strong><%= fmt.date_label(@date) %></strong> nesta escola. É a mesma lógica do envio automático.</p>
+      <% if @previews.empty? %>
+        <div class="alert alert-warning">Nenhum professor com aulas no Quadro de aulas desta escola em <%= @date.year %>.</div>
+      <% end %>
+      <table class="table table-bordered table-condensed">
+        <thead>
+          <tr><th>Professor(a)</th><th>Aulas nesta escola</th><th>Aviso</th><th>Telefone</th></tr>
+        </thead>
+        <tbody>
+          <% @previews.each do |p| %>
+            <tr>
+              <td><%= p[:teacher].name %></td>
+              <td>
+                <% if p[:lessons].empty? && p[:removed].empty? %>
+                  <span class="text-muted">Sem aula: <%= p[:reason] || 'aulas apenas em outra escola' %></span>
+                <% end %>
+                <% p[:lessons].each do |l| %><div><%= fmt.lesson_line(l) %></div><% end %>
+                <% p[:removed].each do |l| %><div class="text-muted">↪️ <%= fmt.lesson_line(l) %> — com substituto(a)</div><% end %>
+                <% if p[:other_schools] > 0 %><div class="text-muted">+ <%= p[:other_schools] %> aula(s) em outra escola</div><% end %>
+                <% p[:notes].each do |n| %><div class="text-warning"><%= n %></div><% end %>
+              </td>
+              <td><%= p[:enabled] ? 'Ativado' : 'Desativado' %></td>
+              <td><%= p[:phone] || content_tag(:span, 'ausente ou inválido', class: 'text-danger') %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <%# ---------------- ENVIOS ---------------- %>
+    <div class="tab-pane" id="educora-envios">
+      <p>"Aceita pela W-API" significa que a API recebeu a mensagem; isso ainda não confirma a entrega ao professor.</p>
+      <table class="table table-bordered table-condensed">
+        <thead><tr><th>#</th><th>Tipo</th><th>Modo</th><th>Professor(a)</th><th>Destino</th><th>Situação</th><th></th></tr></thead>
+        <tbody>
+          <% if @deliveries.empty? %><tr><td colspan="7" class="text-muted">Nenhum envio registrado nesta data.</td></tr><% end %>
+          <% @deliveries.each do |d| %>
+            <tr class="<%= 'danger' if d.status == 'failed' %><%= 'warning' if d.status == 'uncertain' %>">
+              <td><%= d.id %></td>
+              <td><%= d.purpose_label %></td>
+              <td><%= d.mode_label %></td>
+              <td><%= d.teacher&.name %></td>
+              <td><%= d.masked_destination || '-' %></td>
+              <td><%= d.status_label %><% if d.error.present? %><br><small><%= d.error %></small><% end %></td>
+              <td>
+                <% if @can_change && d.status == 'failed' %>
+                  <%= button_to 'Reenviar', educora_daily_schedule_requeue_path(d, unity_id: @unity.id, data: @date.iso8601), class: 'btn btn-xs btn-default' %>
+                <% elsif @can_change && d.status == 'uncertain' %>
+                  <%= button_to 'Confirmo que não chegou — reenviar', educora_daily_schedule_requeue_path(d, unity_id: @unity.id, data: @date.iso8601, confirmar_incerto: '1'),
+                                class: 'btn btn-xs btn-warning', data: { confirm: 'Confira com o professor antes. Reenviar mesmo assim?' } %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <%# ---------------- HORÁRIOS ---------------- %>
+    <div class="tab-pane" id="educora-horarios">
+      <p>Informe o início e o fim de cada aula por turno. Deixe em branco as aulas que não existem.</p>
+      <% (@periods.presence || ['1']).each do |period| %>
+        <h4><%= Periods.t(period) rescue "Turno #{period}" %></h4>
+        <% existing = (@times[period] || []).index_by(&:lesson_number) %>
+        <%= form_tag educora_daily_schedule_times_path(unity_id: @unity.id, data: @date.iso8601) do %>
+          <input type="hidden" name="period" value="<%= period %>">
+          <table class="table table-condensed" style="max-width:520px">
+            <thead><tr><th>Aula</th><th>Início</th><th>Fim</th></tr></thead>
+            <tbody>
+              <% (1..8).each do |n| %>
+                <tr>
+                  <td><%= n %>ª</td>
+                  <td><input type="time" class="form-control" name="times[<%= n %>][start]" value="<%= existing[n]&.start_time&.strftime('%H:%M') %>" <%= 'disabled' unless @can_change %> aria-label="Início da <%= n %>ª aula"></td>
+                  <td><input type="time" class="form-control" name="times[<%= n %>][end]" value="<%= existing[n]&.end_time&.strftime('%H:%M') %>" <%= 'disabled' unless @can_change %> aria-label="Fim da <%= n %>ª aula"></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+          <% if @can_change %><button type="submit" class="btn btn-primary">Salvar horários deste turno</button><% end %>
+        <% end %>
+      <% end %>
+    </div>
+
+    <%# ---------------- SALAS ---------------- %>
+    <div class="tab-pane" id="educora-salas">
+      <%= form_tag educora_daily_schedule_rooms_path(unity_id: @unity.id, data: @date.iso8601) do %>
+        <table class="table table-condensed" style="max-width:640px">
+          <thead><tr><th>Turma</th><th>Sala</th></tr></thead>
+          <tbody>
+            <% @classrooms.each do |c| %>
+              <tr>
+                <td><label for="sala-<%= c.id %>" style="font-weight:normal"><%= c.description %></label></td>
+                <td><input id="sala-<%= c.id %>" type="text" maxlength="60" class="form-control" name="rooms[<%= c.id %>]" value="<%= @rooms[c.id]&.room %>" placeholder="Ex.: Sala 04" <%= 'disabled' unless @can_change %>></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+        <% if @can_change %><button type="submit" class="btn btn-primary">Salvar salas</button><% end %>
+      <% end %>
+    </div>
+
+    <%# ---------------- SUBSTITUIÇÕES ---------------- %>
+    <div class="tab-pane" id="educora-substituicoes">
+      <table class="table table-condensed">
+        <thead><tr><th>Aula</th><th>Substituto(a)</th><th>Período</th><th>Motivo</th><th></th></tr></thead>
+        <tbody>
+          <% if @substitutions.empty? %><tr><td colspan="5" class="text-muted">Nenhuma substituição recente.</td></tr><% end %>
+          <% labels = @board_lessons.index_by { |l| l[:id] } %>
+          <% @substitutions.each do |s| %>
+            <tr>
+              <td><%= labels[s.lessons_board_lesson_weekday_id]&.dig(:label) %></td>
+              <td><%= s.substitute_teacher&.name %></td>
+              <td><%= s.start_date.strftime('%d/%m/%Y') %> a <%= s.end_date.strftime('%d/%m/%Y') %></td>
+              <td><%= s.reason %></td>
+              <td><% if @can_change %><%= button_to 'Cancelar', educora_daily_schedule_substitution_path(s, unity_id: @unity.id, data: @date.iso8601), method: :delete, class: 'btn btn-xs btn-default' %><% end %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <% if @can_change %>
+        <h4>Registrar substituição</h4>
+        <%= form_tag educora_daily_schedule_substitutions_path(unity_id: @unity.id, data: @date.iso8601) do %>
+          <div class="row">
+            <div class="col-sm-6 form-group">
+              <label for="sub-aula">Aula do Quadro de aulas</label>
+              <select id="sub-aula" name="lessons_board_lesson_weekday_id" class="form-control" required>
+                <% @board_lessons.each do |l| %><option value="<%= l[:id] %>"><%= l[:label] %></option><% end %>
+              </select>
+            </div>
+            <div class="col-sm-6 form-group">
+              <label for="sub-prof">Professor(a) substituto(a)</label>
+              <select id="sub-prof" name="substitute_teacher_id" class="form-control" required>
+                <% @all_teachers.each do |t| %><option value="<%= t.id %>"><%= t.name %></option><% end %>
+              </select>
+            </div>
+            <div class="col-sm-3 form-group"><label for="sub-ini">De</label><input id="sub-ini" type="date" name="start_date" class="form-control" value="<%= @date.iso8601 %>" required></div>
+            <div class="col-sm-3 form-group"><label for="sub-fim">Até</label><input id="sub-fim" type="date" name="end_date" class="form-control" value="<%= @date.iso8601 %>" required></div>
+            <div class="col-sm-6 form-group"><label for="sub-motivo">Motivo (opcional)</label><input id="sub-motivo" type="text" name="reason" maxlength="200" class="form-control"></div>
+          </div>
+          <button type="submit" class="btn btn-primary">Registrar substituição</button>
+        <% end %>
+      <% end %>
+    </div>
+
+    <%# ---------------- DIAS EXTRAS ---------------- %>
+    <div class="tab-pane" id="educora-extras">
+      <p>Para sábados (ou outros dias) letivos cadastrados no calendário, informe qual dia da semana do Quadro de aulas eles seguem.</p>
+      <table class="table table-condensed" style="max-width:640px">
+        <thead><tr><th>Data</th><th>Segue a grade de</th><th></th></tr></thead>
+        <tbody>
+          <% if @extra_days.empty? %><tr><td colspan="3" class="text-muted">Nenhum dia letivo extra configurado.</td></tr><% end %>
+          <% @extra_days.each do |e| %>
+            <tr>
+              <td><%= e.date.strftime('%d/%m/%Y') %> (<%= fmt::WDAY_NAMES[e.date.wday] %>)</td>
+              <td><%= fmt::WEEKDAY_NAMES[e.follows_weekday] %></td>
+              <td><% if @can_change %><%= button_to 'Remover', educora_daily_schedule_extra_day_path(e, unity_id: @unity.id, data: @date.iso8601), method: :delete, class: 'btn btn-xs btn-default' %><% end %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      <% if @can_change %>
+        <%= form_tag educora_daily_schedule_extra_days_path(unity_id: @unity.id, data: @date.iso8601), class: 'form-inline' do %>
+          <label for="extra-data">Data</label>
+          <input id="extra-data" type="date" name="date" class="form-control" required>
+          <label for="extra-dia" style="margin-left:8px">segue a grade de</label>
+          <select id="extra-dia" name="follows_weekday" class="form-control">
+            <% weekday_options.each do |label, value| %><option value="<%= value %>"><%= label %></option><% end %>
+          </select>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+  <% end %>
+</div>

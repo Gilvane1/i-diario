@@ -1,0 +1,72 @@
+<div class="widget-body educora-grade">
+  <h3 style="margin-top:0">Minha grade de hoje no WhatsApp</h3>
+  <p>Todos os dias, às <strong><%= Educora::Config.daily_schedule_time.sub(':', 'h') %></strong>, a Educora pode
+     enviar para o seu WhatsApp a lista das suas aulas do dia. Se a grade mudar depois disso, você recebe só o que mudou.</p>
+
+  <% if @mode != 'production' %>
+    <div class="alert alert-info">
+      Os envios reais ainda não foram ativados pela secretaria (modo atual:
+      <strong><%= Educora::WhatsappDelivery::MODES[@mode] %></strong>). Você já pode ativar o aviso e conferir a prévia.
+    </div>
+  <% end %>
+
+  <% if @teacher.nil? %>
+    <div class="alert alert-warning">Seu usuário não está vinculado a um professor. Procure a secretaria da escola.</div>
+  <% else %>
+    <div class="row">
+      <div class="col-sm-6">
+        <h4>Telefone cadastrado</h4>
+        <% if @phone_valid %>
+          <p style="font-size:18px"><i class="fa fa-whatsapp" aria-hidden="true"></i> <%= Educora::Phone.pretty(@phone) %></p>
+        <% else %>
+          <p class="text-danger"><strong>Nenhum celular válido cadastrado.</strong> Sem ele, a grade não é enviada.</p>
+        <% end %>
+        <p><%= link_to 'Alterar telefone em "Meu perfil"', edit_account_path %></p>
+
+        <h4>Aviso da grade do dia</h4>
+        <%= form_tag educora_my_schedule_path, method: :patch do %>
+          <input type="hidden" name="daily_schedule_enabled" value="0">
+          <div class="checkbox">
+            <label style="font-size:15px">
+              <input type="checkbox" name="daily_schedule_enabled" value="1" <%= 'checked' if @setting.daily_schedule_enabled %>>
+              Quero receber minha grade do dia pelo WhatsApp
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary">Salvar preferência</button>
+        <% end %>
+      </div>
+
+      <div class="col-sm-6">
+        <h4>Prévia da mensagem</h4>
+        <%= form_tag educora_my_schedule_path, method: :get, class: 'form-inline', style: 'margin-bottom:10px' do %>
+          <label for="educora-data">Data</label>
+          <input type="date" id="educora-data" name="data" value="<%= @date.iso8601 %>" class="form-control">
+          <button type="submit" class="btn btn-default">Ver</button>
+        <% end %>
+        <% if @message %>
+          <pre class="educora-previa" style="white-space:pre-wrap;font-family:inherit;font-size:14px;background:#EAF5F4;border:1px solid #CDE8E5"><%= @message %></pre>
+          <% @result.notes.each do |note| %><p class="text-warning"><%= note %></p><% end %>
+        <% else %>
+          <div class="alert alert-warning">Nenhuma mensagem nesta data: <%= @result.reason %>.</div>
+        <% end %>
+      </div>
+    </div>
+
+    <% if @deliveries.present? %>
+      <h4>Últimos envios</h4>
+      <table class="table table-condensed table-striped">
+        <thead><tr><th>Data</th><th>Tipo</th><th>Modo</th><th>Situação</th></tr></thead>
+        <tbody>
+          <% @deliveries.each do |d| %>
+            <tr>
+              <td><%= d.reference_date.strftime('%d/%m/%Y') %></td>
+              <td><%= d.purpose_label %></td>
+              <td><%= d.mode_label %></td>
+              <td><%= d.status_label %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  <% end %>
+</div>
