@@ -15,7 +15,9 @@ Rails.application.configure do
   config.eager_load = educora_fast
 
   # Show full error reports and disable caching.
-  config.consider_all_requests_local       = true
+  # Educora: EDUCORA_ESCONDER_ERROS=1 (servidor acessível pela internet) mostra a página de erro padrão,
+  # sem detalhes técnicos (código, consultas, variáveis).
+  config.consider_all_requests_local       = ENV['EDUCORA_ESCONDER_ERROS'] != '1'
   config.action_controller.perform_caching = false
 
   # Don't care if the mailer can't send.
