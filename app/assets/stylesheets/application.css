@@ -25,6 +25,7 @@
  *= require summernote
  *= require_tree ./resources
  *= require command_palette
+ *= require tema-educora
  *= require_self
  */
 

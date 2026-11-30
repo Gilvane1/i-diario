@@ -1,0 +1,173 @@
+/* =====================================================================
+   TEMA EDUCORA (i-Diario) - parte manual: topo interno e tela de login
+   ===================================================================== */
+
+/* ---- Topo interno ---- */
+#header { background: #053D49 !important; }
+#logo-group img.educora-logo-topo {
+  height: 38px !important; width: auto; margin-top: 9px;
+  background: transparent !important; border-radius: 0 !important;
+}
+a, .txt-color-portabilis { color: #0E8074; }
+.btn-primary { background-color: #0E8074 !important; border-color: #0B6B61 !important; }
+.btn-primary:hover, .btn-primary:focus { background-color: #053D49 !important; border-color: #053D49 !important; }
+
+/* =====================================================================
+   TELA DE LOGIN (layout devise)
+   ===================================================================== */
+html#extr-page, body.educora-login { background: #F3FAF9 !important; }
+body.educora-login {
+  margin: 0; min-height: 100vh;
+  background: #F3FAF9 image-url("educora-fundo-lapis.svg") center / cover no-repeat fixed !important;
+  color: #3d4a4e; font-family: "Open Sans", sans-serif;
+}
+body.educora-login #educora-main {
+  max-width: 440px; margin: 0 auto; padding: 48px 16px 32px; text-align: center;
+}
+body.educora-login .educora-logo-login { width: 250px; max-width: 70vw; height: auto; }
+body.educora-login .educora-logo-link { display: inline-block; margin-bottom: 72px; }
+body.educora-login .educora-alertas { text-align: left; }
+body.educora-login .educora-alertas:not(:empty) { margin: -40px 0 64px; }
+body.educora-login .educora-alertas .alert { border-radius: 10px; }
+
+/* ---- Cartão ---- */
+body.educora-login .educora-cartao {
+  position: relative; text-align: left;
+  padding: 72px 44px 40px;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 22px;
+  background:
+    linear-gradient(120deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,.05) 38%, rgba(255,255,255,0) 38.2%),
+    radial-gradient(120% 90% at 85% 15%, #1BB3A4 0%, rgba(27,179,164,0) 55%),
+    linear-gradient(160deg, #0B6A70 0%, #053D49 60%, #032A33 100%);
+  box-shadow: 0 24px 50px rgba(5, 61, 73, .28), inset 0 1px 0 rgba(255,255,255,.25);
+  color: #fff;
+}
+body.educora-login .educora-avatar {
+  position: absolute; top: -48px; left: 50%; transform: translateX(-50%);
+  width: 96px; height: 96px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #032A33; border: 4px solid #fff;
+  box-shadow: 0 10px 24px rgba(5, 61, 73, .30);
+}
+body.educora-login .educora-cartao h2 {
+  margin: 0 0 26px; color: #fff; text-align: center;
+  font-size: 20px; font-weight: 600; letter-spacing: .3px;
+}
+
+/* ---- Campos com ícone à esquerda ---- */
+body.educora-login .educora-sr {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+body.educora-login .educora-campo {
+  display: flex; align-items: stretch; margin-bottom: 16px;
+  border-radius: 10px; overflow: hidden; background: #fff;
+  box-shadow: 0 2px 0 rgba(0,0,0,.08); transition: box-shadow .15s ease;
+}
+body.educora-login .educora-campo:focus-within { box-shadow: 0 0 0 3px #7FE3D8; }
+body.educora-login .educora-campo-icone {
+  flex: 0 0 54px; display: flex; align-items: center; justify-content: center;
+  background: #E3EFEE; color: #053D49;
+}
+body.educora-login .educora-campo input {
+  flex: 1 1 auto; width: 100%; height: auto; box-sizing: border-box;
+  margin: 0; padding: 15px 16px; border: 0; border-radius: 0;
+  font-size: 15px; color: #1f2f33; background: #fff; outline: none; box-shadow: none;
+}
+body.educora-login .educora-campo input::placeholder { color: #7b8b8f; }
+body.educora-login .educora-olho {
+  flex: 0 0 48px; border: 0; background: #fff; cursor: pointer;
+  color: #0E8074; font-size: 17px;
+}
+body.educora-login .educora-olho:focus-visible { outline: 2px solid #0E8074; outline-offset: -4px; }
+
+/* ---- Links e botão ---- */
+body.educora-login .educora-links { text-align: right; margin: 4px 0 22px; font-size: 13px; line-height: 1.7; }
+body.educora-login .educora-cartao a { color: #CFF5F0 !important; font-style: italic; }
+body.educora-login .educora-cartao a:hover { color: #fff !important; text-decoration: underline; }
+body.educora-login .educora-botao,
+body.educora-login .educora-cartao .btn {
+  display: block; width: 100%; margin: 0; padding: 16px 20px;
+  border: 0; border-radius: 10px;
+  background: #032A33 !important; color: #fff !important;
+  font-weight: 700; font-size: 15px; letter-spacing: 3px; text-transform: uppercase;
+  box-shadow: 0 6px 16px rgba(0,0,0,.22);
+  transition: background-color .15s ease, transform .15s ease;
+}
+body.educora-login .educora-botao:hover,
+body.educora-login .educora-botao:focus-visible,
+body.educora-login .educora-cartao .btn:hover { background: #01181D !important; transform: translateY(-1px); }
+body.educora-login .educora-botao:focus-visible { outline: 3px solid #7FE3D8; outline-offset: 2px; }
+body.educora-login .educora-botao:disabled { background: #6b7c80 !important; transform: none; }
+body.educora-login .educora-sso { margin-top: 14px; }
+body.educora-login .educora-botao-secundario { background: rgba(255,255,255,.14) !important; letter-spacing: 1px; text-transform: none; }
+
+/* ---- Outras telas (esqueci a senha, desbloqueio): formulário "smart-form" antigo ---- */
+body.educora-login .educora-cartao .well { background: transparent; border: 0; box-shadow: none; margin: 0; }
+body.educora-login .educora-cartao .smart-form,
+body.educora-login .educora-cartao .smart-form fieldset,
+body.educora-login .educora-cartao .smart-form footer { background: transparent !important; border: 0 !important; padding: 0 !important; }
+body.educora-login .educora-cartao .smart-form header {
+  background: transparent !important; border: 0 !important; margin: 0 0 22px !important; padding: 0 !important;
+  color: #fff !important; text-align: center; font-size: 20px; font-weight: 600;
+}
+body.educora-login .educora-cartao .smart-form .label { color: #E6F4F2 !important; }
+body.educora-login .educora-cartao .smart-form .input input {
+  border-radius: 10px !important; border: 0 !important; padding: 12px 16px !important; height: auto !important;
+}
+body.educora-login .educora-cartao .smart-form .note { margin: 10px 0 18px; text-align: right; }
+
+/* ---- Rodapé ---- */
+body.educora-login .educora-criar-conta { margin: 26px 0 0; font-size: 14px; color: #44595e; }
+body.educora-login .educora-criar-conta a { color: #0E8074; font-weight: 600; }
+body.educora-login .educora-rodape p { margin: 14px 0 0; font-size: 13px; color: #44595e; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.educora-login * { transition: none !important; }
+}
+@media (max-width: 520px) {
+  body.educora-login #educora-main { padding-top: 28px; }
+  body.educora-login .educora-cartao { padding: 68px 22px 30px; }
+}
+
+/* =====================================================================
+   TEMA EDUCORA (idiario) - gerado automaticamente a partir dos CSS originais.
+   Nao edite as regras geradas: rode de novo c:\Escolar\marca\gerar_tema.py
+   Petroleo #053D49 | Verde-agua #1BB3A4 | Links/botoes #0E8074
+   ===================================================================== */
+
+/* --- de smartadmin-skins.css --- */
+.smart-style-2 #shortcut ul { border-bottom: 1px solid #BFE3DE !important; }
+.smart-style-2 #header, .smart-style-2 .page-footer, .smart-style-2 .superbox-show { background-color: #053D49 !important; }
+.smart-style-2 .superbox-list.active:before { color: #053D49 !important; }
+.smart-style-2 .project-selector { color: #BFE3DE !important; }
+.smart-style-2 .header-search > input[type="text"] { background: #021E25 !important; border: 1px solid #021E25 !important; }
+.smart-style-2 nav ul li a { color: #5E7E82 !important; }
+.smart-style-2 nav ul ul > li:hover b { color: #5E7E82 !important; }
+.smart-style-2 nav ul li.open > a, .smart-style-2 nav ul li.open > a b, .smart-style-2 nav ul .active > a { color: #032A33 !important; }
+.smart-style-2 nav ul ul li > a:hover, .smart-style-2 nav ul li a:hover { color: #032A33 !important; }
+.smart-style-2 .jarviswidget-color-blueDark > header { background: #053D49 !important; border-color: #053D49 !important; }
+.smart-style-2 .btn-primary, .smart-style-2 .smart-form .button { background-color: #1BB3A4 !important; }
+.smart-style-2 .btn-primary:hover, .smart-style-2 .btn-primary:focus, .smart-style-2 .btn-primary:active, .smart-style-2 .btn-primary.active, .smart-style-2 .open .dropdown-toggle.btn-primary { background-color: #0E8074 !important; }
+.smart-style-2 .dropdown-menu > li > a:hover, .smart-style-2 .dropdown-menu > li > a:focus { background-color: #0E8074 !important; }
+.smart-style-2 .pagination > .active > a, .smart-style-2 .pagination > .active > span, .smart-style-2 .pagination > .active > a:hover, .smart-style-2 .pagination > .active > span:hover, .smart-style-2 .pagination > .active > a:focus, .smart-style-2 .pagination > .active > span:focus { background-color: #1BB3A4 !important; }
+.smart-style-2 .smart-form .checkbox input:checked + i, .smart-style-2 .smart-form .radio input:checked + i, .smart-style-2 .smart-form .toggle input:checked + i { border-color: #1BB3A4 !important; }
+.smart-style-2 .smart-form .toggle i:before { background-color: #1BB3A4 !important; }
+.smart-style-2 .onoffswitch-inner:before { background: #1BB3A4 !important; border-color: #1BB3A4 #257DC7 #2A7DC4 !important; }
+.smart-style-2.menu-on-top aside#left-panel nav > ul > li:hover { background: #0A4F5C !important; }
+.smart-style-2.menu-on-top aside#left-panel nav > ul > li > ul { background: #053D49 !important; }
+.smart-style-2.menu-on-top nav ul ul li a:hover, .smart-style-2.menu-on-top nav ul ul ul li a:hover { background-color: #3F7A80 !important; }
+.smart-style-2.menu-on-top nav ul ul li:hover > a { background-color: #3F7A80 !important; }
+.smart-style-2.menu-on-top nav ul ul, .smart-style-2.menu-on-top nav ul ul ul { background: #0A4F5C !important; }
+/* =====================================================================
+   TEMA EDUCORA (idiario) - gerado automaticamente a partir dos CSS originais.
+   Nao edite as regras geradas: rode de novo c:\Escolar\marca\gerar_tema.py
+   Petroleo #053D49 | Verde-agua #1BB3A4 | Links/botoes #0E8074
+   ===================================================================== */
+
+/* --- de bootstrap_and_overrides.scss --- */
+.btn-portabilis { background-color: #0E8074 !important; border-color: #053D49 !important; }
+.btn-portabilis:hover, .btn-portabilis:focus, .btn-portabilis:active, .btn-portabilis.active, .open .dropdown-toggle.btn-portabilis { background-color: #053D49 !important; border-color: #053D49 !important; }
+.btn-portabilis.disabled, .btn-portabilis[disabled], fieldset[disabled] .btn-portabilis, .btn-portabilis.disabled:hover, .btn-portabilis[disabled]:hover, fieldset[disabled] .btn-portabilis:hover, .btn-portabilis.disabled:focus, .btn-portabilis[disabled]:focus, fieldset[disabled] .btn-portabilis:focus, .btn-portabilis.disabled:active, .btn-portabilis[disabled]:active, fieldset[disabled] .btn-portabilis:active, .btn-portabilis.disabled.active, .btn-portabilis[disabled].active, fieldset[disabled] .btn-portabilis.active { background-color: #0E8074 !important; border-color: #053D49 !important; }
+.btn-portabilis .badge { color: #0E8074 !important; }

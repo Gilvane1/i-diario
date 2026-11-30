@@ -1,44 +1,40 @@
-<div class="well no-padding">
-  <%= simple_form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "smart-form client-form" }) do |f| %>
-    <header>Acessar</header>
+<div class="educora-login-form">
+  <%= simple_form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "educora-form" }) do |f| %>
+    <h2>Acesse sua conta</h2>
 
-    <fieldset>
-      <section>
-        <%= f.label :credentials, class: "label" %>
-        <label class="input">
-          <i class="icon-append fa fa-user"></i>
-          <%= f.input_field :credentials, required: false, autofocus: true %>
-        </label>
-      </section>
+    <label for="user_credentials" class="educora-sr">Usuário, e-mail ou CPF</label>
+    <div class="educora-campo">
+      <span class="educora-campo-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="8" r="4.2" fill="currentColor"/><path d="M3.8 21c.6-4.6 4-7.4 8.2-7.4s7.6 2.8 8.2 7.4z" fill="currentColor"/></svg>
+      </span>
+      <%= f.input_field :credentials, required: false, autofocus: true,
+                        placeholder: 'Usuário, e-mail ou CPF', autocomplete: 'username' %>
+    </div>
 
-      <section>
-        <%= f.label :password, class: "label" %>
-        <label class="input">
-          <i class="icon-append fa fa-eye-slash" id="eye" style="cursor: pointer;
-            position: absolute; color: #188ad1" onclick="return showPassword();" onkeyup="showPassword()" role="button" >
-          </i>
-          <%= f.input_field :password, required: false %>
-        </label>
+    <label for="user_password" class="educora-sr">Senha</label>
+    <div class="educora-campo">
+      <span class="educora-campo-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="4.5" y="10" width="15" height="11" rx="2" fill="currentColor"/><circle cx="12" cy="15" r="1.6" fill="#fff"/></svg>
+      </span>
+      <%= f.input_field :password, required: false, placeholder: 'Senha', autocomplete: 'current-password' %>
+      <button type="button" class="educora-olho" id="eye-btn" onclick="showPassword()" aria-label="Mostrar senha" aria-pressed="false">
+        <i class="fa fa-eye-slash" id="eye" aria-hidden="true"></i>
+      </button>
+    </div>
 
-        <div class="note">
-          <%= render "devise/shared/links" %>
-        </div>
-      </section>
+    <div class="educora-links">
+      <%= render "devise/shared/links" %>
+    </div>
 
-    </fieldset>
-
-    <footer>
-      <%= f.button :submit, "Acessar", class: "btn btn-primary", id: 'btn-login' %>
-    </footer>
+    <%= f.button :submit, "Entrar", class: "educora-botao", id: 'btn-login' %>
   <% end %>
 
   <% if GeneralConfiguration.current.sso_enabled %>
-  <div style="border-top: 1px solid #ddd; padding: 10px;">
+  <div class="educora-sso">
     <%= button_to Rails.application.secrets.PASSPORT_LOGIN_BUTTON,
                   user_passport_omniauth_authorize_path,
                   method: :post,
-                  class: "btn btn-portabilis",
-                  style: 'width: 100%',
+                  class: "educora-botao educora-botao-secundario",
                   data: { disable_with: "Redirecionando..." } %>
   </div>
   <% end %>
@@ -57,14 +53,19 @@
     function showPassword() {
       var input = document.getElementById("user_password");
       var eye = document.getElementById("eye");
+      var btn = document.getElementById("eye-btn");
       if (input.type === "password") {
         input.type = "text";
         eye.classList.remove("fa-eye-slash");
         eye.classList.add("fa-eye");
+        btn.setAttribute("aria-pressed", "true");
+        btn.setAttribute("aria-label", "Ocultar senha");
       } else {
         input.type = "password";
         eye.classList.remove("fa-eye");
         eye.classList.add("fa-eye-slash");
+        btn.setAttribute("aria-pressed", "false");
+        btn.setAttribute("aria-label", "Mostrar senha");
       }
     }
   </script>

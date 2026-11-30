@@ -29,6 +29,9 @@
 
         <div class="col col-sm-3">
           <%= f.input :phone, as: :tel %>
+          <% if current_user.teacher_id.present? %>
+            <small><%= link_to 'Receber minha grade do dia pelo WhatsApp', educora_my_schedule_path %></small>
+          <% end %>
         </div>
 
         <div class="col col-sm-2">
