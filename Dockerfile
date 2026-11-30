@@ -17,21 +17,20 @@ ENV BUNDLE_PATH /box
 # no apt-get update. A cascata cobre os três estados possíveis (mirrors servindo tudo;
 # archive sem o bullseye-security; archive completo), então o build não depende de
 # qual deles é o do dia.
+# Quarto estado (visto em 29/11/2026): o mirror ainda serve o índice, mas os
+# pacotes do bullseye-security já dão 404. Por isso a instalação também entra na
+# cascata: se falhar, troca para o archive e tenta de novo.
+ENV APT_PKGS="build-essential git libpq-dev shared-mime-info imagemagick curl"
 RUN set -e; \
-    if ! apt-get update -qq; then \
+    if ! { apt-get update -qq && apt-get install -y $APT_PKGS; }; then \
       sed -i 's|http://deb.debian.org|http://archive.debian.org|g' /etc/apt/sources.list; \
       echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99archive; \
-      apt-get update -qq --allow-releaseinfo-change \
-        || { sed -i '/-security/d' /etc/apt/sources.list; \
-             apt-get update -qq --allow-releaseinfo-change; }; \
+      if ! { apt-get update -qq --allow-releaseinfo-change && apt-get install -y $APT_PKGS; }; then \
+        sed -i '/-security/d' /etc/apt/sources.list; \
+        apt-get update -qq --allow-releaseinfo-change; \
+        apt-get install -y $APT_PKGS; \
+      fi; \
     fi
-RUN apt-get install -y \
-    build-essential \
-    git \
-    libpq-dev \
-    shared-mime-info \
-    imagemagick \
-    curl
 
 # Install Node.js 22 LTS via NodeSource (replaces Debian's outdated Node 10.x)
 RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
