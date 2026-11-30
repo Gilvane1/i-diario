@@ -4,11 +4,15 @@ Rails.application.configure do
   # In the development environment your application's code is reloaded on
   # every request. This slows down response time but is perfect for development
   # since you don't have to restart the web server when you make code changes.
-  config.cache_classes = false
+  # Educora: EDUCORA_MODO_RAPIDO=1 (demonstração/uso local) carrega o código uma vez só, sem
+  # verificar arquivos a cada requisição (lento quando o código está no disco do Windows) e sem Bullet.
+  # Alterar código exige reiniciar os contêineres. Padrão do projeto: desligado.
+  educora_fast = ENV['EDUCORA_MODO_RAPIDO'] == '1'
+  config.cache_classes = educora_fast
 
   config.assets.js_compressor = false
   # Do not eager load code on boot.
-  config.eager_load = false
+  config.eager_load = educora_fast
 
   # Show full error reports and disable caching.
   config.consider_all_requests_local       = true
@@ -42,11 +46,11 @@ Rails.application.configure do
   config.action_mailer.delivery_method = :letter_opener_web
   config.action_mailer.smtp_settings = { :address => "localhost", :port => 1025 }
 
-  config.file_watcher = ActiveSupport::EventedFileUpdateChecker
+  config.file_watcher = educora_fast ? ActiveSupport::FileUpdateChecker : ActiveSupport::EventedFileUpdateChecker
 
   # Bullet configuration
   config.after_initialize do
-    Bullet.enable = true
+    Bullet.enable = !educora_fast
     Bullet.alert = false
     Bullet.console = true
     Bullet.rails_logger = true
