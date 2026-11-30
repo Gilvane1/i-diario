@@ -21,6 +21,9 @@ Rails.application.routes.draw do
     post 'grade-do-dia/dias-extras', to: 'daily_schedules#save_extra_day', as: :daily_schedule_extra_days
     delete 'grade-do-dia/dias-extras/:id', to: 'daily_schedules#destroy_extra_day', as: :daily_schedule_extra_day
     post 'grade-do-dia/envios/:id/reenviar', to: 'daily_schedules#requeue', as: :daily_schedule_requeue
+    # Entrada única (portal no i-Educar)
+    post 'portal/verificar', to: 'portal#verificar', as: :portal_check
+    get 'portal/entrar', to: 'portal#entrar', as: :portal_enter
   end
 
   localized do
