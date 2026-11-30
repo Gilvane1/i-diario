@@ -160,4 +160,17 @@ namespace :educora do
       exit(ok ? 0 : 1)
     end
   end
+
+  namespace :demo do
+    desc 'Preenche o diário com dados de TESTE (professores, grade, chamadas, conteúdos, notas). SENHA=... define a senha dos professores'
+    task popular: :environment do
+      password = ENV['SENHA'].presence || 'Professor@2026'
+      Entity.active.each do |entity|
+        entity.using_connection do
+          puts "== #{entity.name}"
+          Educora::DemoPlatform.new(password: password).run!.each { |line| puts "- #{line}" }
+        end
+      end
+    end
+  end
 end
